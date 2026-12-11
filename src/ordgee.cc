@@ -15,6 +15,7 @@
 //  #include "inter.h"
 //  #include "utils.h"
 //  #include "geesubs.h"
+#include <algorithm>
 #include "ordgee.h"
 
 double odds2p11(double psi, double mu1, double mu2) {
@@ -112,15 +113,17 @@ DMatrix Vijj(DVector &Mu) {
 }
 */
 
+static int joint_cutpoint(int first, int second, bool rev) {
+  // Y <= k indicators intersect at the smaller cut; Y > k at the larger cut.
+  return rev ? std::min(first, second) : std::max(first, second);
+}
+
 DMatrix Vijj(DVector &Mu, bool rev) {
-  //rev = false: usual cumulated ordering; 
-  //rev = true: Heagerty and Zeger (1996)
-  int c = Mu.size(), ij;
+  int c = Mu.size();
   DMatrix ans(c,c);
   for (int i = 1; i <= c; i++) 
     for (int j = 1; j <= c; j++) {
-      if (rev) ij = fmax(i, j);
-      else ij = fmin(i, j);
+      int ij = joint_cutpoint(i, j, rev);
       ans(i,j) = Mu(ij) - Mu(i) * Mu(j);
     }
   return ans;
@@ -321,14 +324,12 @@ DVector hvec(const DMatrix &m) {
 DMatrix ESSTijk(DVector &Mu1, DVector &Mu2, DMatrix &P11,
 	      int c1, int c3, bool rev) {
   //P11 is c x c matrix
-  int c = Mu1.size(), c13, c24;
-  if (rev) c13 = fmax(c1, c3);
-  else c13 = fmin(c1, c3); 
+  int c = Mu1.size();
+  int c13 = joint_cutpoint(c1, c3, rev);
   DMatrix ans(c, c);
   for (int c2 = 1; c2 <= c; c2++) {
     for (int c4 = c2; c4 <= c; c4++) {
-      if (rev) c24 = fmax(c2, c4);
-      else c24 = fmin(c2, c4);
+      int c24 = joint_cutpoint(c2, c4, rev);
       ans(c2, c4) = 
 	P11(c13, c24) - P11(c13, c2) * Mu2(c4) 
 	- P11(c13, c4) * Mu2(c2) + Mu1(c13) * Mu2(c2) * Mu2(c4) 
