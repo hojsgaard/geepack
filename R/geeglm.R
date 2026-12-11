@@ -179,6 +179,7 @@ geeglm<- function (formula, family = gaussian, data = parent.frame(),
   }
   
   mf <- call
+  mf$scale.value <- NULL
   mf[[1]] <- as.name("model.frame")
   
   mftmp <- mf
