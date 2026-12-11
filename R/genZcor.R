@@ -67,6 +67,10 @@ genZcor <- function(clusz, waves, corstrv) {
     z1 <- unlist(lapply(split(waves, id), crossutri))
     z2 <- unlist(crossutri(1:max(clusz)))
     z <- factor(z1,levels=unique.default(z2))
+    if (nlevels(z) == 1L) {
+      # The only wave pair already has the indicator value 1.
+      z <- as.integer(z)
+    }
     ans <- model.matrix(~z - 1)
     znames <- paste("alpha", z2, sep = ".")
     colnames(ans) <- znames
