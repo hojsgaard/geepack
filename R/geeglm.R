@@ -157,6 +157,16 @@ geeglm<- function (formula, family = gaussian, data = parent.frame(),
   corstrv <- pmatch(corstr, CORSTRS, -1)
   corstr  <- CORSTRS[corstrv]
 
+  gm <- NULL
+  if (scale.fix) {
+    if (!is.numeric(scale.value) || is.complex(scale.value) ||
+        length(scale.value) != 1L || !is.finite(scale.value) ||
+        scale.value <= 0) {
+      stop("scale.value must be a positive finite number when scale.fix is TRUE")
+    }
+    gm <- as.double(scale.value)
+  }
+
   ## Dummy glm object
   
   call <- match.call(expand.dots = TRUE)
@@ -179,6 +189,7 @@ geeglm<- function (formula, family = gaussian, data = parent.frame(),
   }
   
   mf <- call
+  mf$scale.value <- NULL
   mf[[1]] <- as.name("model.frame")
   
   mftmp <- mf
@@ -273,7 +284,7 @@ geeglm<- function (formula, family = gaussian, data = parent.frame(),
    
   ans <- geese.fit(xx, yy, id, offset, soffset, w, waves = waves, 
     zsca, zcor = zcor, corp = NULL, control = control, b = start, 
-    alpha = NULL, gm = NULL, family, mean.link = NULL, variance = NULL, 
+    alpha = NULL, gm = gm, family, mean.link = NULL, variance = NULL,
     cor.link = "identity", sca.link = "identity", link.same = TRUE, 
     scale.fix = scale.fix, scale.value = scale.value, corstr, 
     ...)
